@@ -8,3 +8,5 @@
 Run the following command:
 
 	composer require figtree-php/config
+
+After bootstrapping, this library becomes available under the `FigTree\Config` namespace.
