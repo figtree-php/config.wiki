@@ -1,5 +1,3 @@
-Config 
-
 ## Basic Use
 
 Create a `ConfigFactory` and add directories where it will search for `*.php` files:
