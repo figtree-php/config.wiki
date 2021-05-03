@@ -5,7 +5,7 @@ Create a `ConfigFactory` and add directories where it will search for `*.php` fi
 	$factory = new ConfigFactory();
 	$factory->addDirectory(__DIR__ . '/config');
 
-To read a config file, simply use the `get(string $fileName)` method on the `ConfigFactory`. It will return with the first matching result in the same order in which you add directories. To get the config file `./config/db.php`:
+To read a config file, simply use the `get(string $fileName)` method on the `ConfigFactory`. It will return with the first matching result in the same order in which you add directories. If no matching file is found, it returns `null`. To get the config file `./config/db.php`:
 
 	$dbConfig = $factory->get('db');
 
