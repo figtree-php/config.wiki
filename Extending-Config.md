@@ -1,25 +1,25 @@
 Config files are read in through a dedicated Reader class with no properties to minimize exposure of sensitive information to those config files. Making information available in the context of config files requires extending three classes in the `FigTree\Config` namespace to pass that information along in the chain:
 
-1. `AbstractConfigFactory` - The main access point from your application.
-2. `AbstractConfig` - The instances retrieved by the Factory, which is also responsible for creating the Reader.
+1. `ConfigFactory` - Responsible for creating Config instances.
+2. `AbstractConfig` - The instances created by the Factory, which is also responsible for creating the Reader.
 3. `ConfigReader` - Reads the config file with some checks to make sure it's handled accordingly.
 
 ## Factories
 
-To start making information available, extend `AbstractConfigFactory` however you need to do so in order to set properties on it to pass onto the rest of the chain (for instance, through `__construct()` or through setters).
+To start making information available, extend `ConfigFactory` however you need to do so in order to set properties on it to pass onto the rest of the chain (for instance, through `__construct()` or through setters).
 
 After that, you'll need to extend the method `public function create(string $path): Contracts\ConfigInterface`, which is responsible for creating a Config instance. Create your own Config instance, setting those properties however you see fit, and return it.
 
-### Example:
+### Example
 
 	<?php
 
 	namespace App\Config;
 
-	use FigTree\Config\AbstractConfigFactory;
+	use FigTree\Config\ConfigFactory;
 	use FigTree\Config\Contracts\ConfigInterface;
 
-	class ConfigFactory extends AbstractConfigFactory
+	class EnvConfigFactory extends ConfigFactory
 	{
 		public function __construct(protected string $env)
 		{
@@ -31,11 +31,11 @@ After that, you'll need to extend the method `public function create(string $pat
 		 *
 		 * @param string $path
 		 *
-		 * @return \App\Config\Config
+		 * @return \App\Config\EnvConfig
 		 */
 		public function create(string $path): ConfigInterface
 		{
-			return new Config($this->env, $path);
+			return new EnvConfig($this->env, $path);
 		}
 	}
 
@@ -55,7 +55,7 @@ After that, you'll need to extend the method `public function createReader(): Co
 	use FigTree\Config\AbstractConfig;
 	use FigTree\Config\Contracts\ConfigReaderInterface;
 
-	class Config extends AbstractConfig
+	class EnvConfig extends AbstractConfig
 	{
 		/**
 		 * Construct an instance of Config.
@@ -75,7 +75,7 @@ After that, you'll need to extend the method `public function createReader(): Co
 		 */
 		public function createReader(): ConfigReaderInterface
 		{
-			return new ConfigReader($this->env);
+			return new EnvConfigReader($this->env);
 		}
 	}
 
@@ -89,9 +89,9 @@ Extend the class `ConfigReader`, taking the information passed in through your C
 
 	namespace App\Config;
 
-	use FigTree\Config\ConfigReader as AbstractConfigReader;
+	use FigTree\Config\ConfigReader;
 
-	class ConfigReader extends AbstractConfigReader
+	class EnvConfigReader extends ConfigReader
 	{
 		public function __construct(protected string $env)
 		{
@@ -107,12 +107,12 @@ Extend the class `ConfigReader`, taking the information passed in through your C
 
 ## Config File
 
-With your modified config chain set up, you can add a typehint to the top of your config file, to make it easier for your IDE to suggest properties and methods that are now exposed in your config files. For instance, if your new Reader class is `App\Config\ConfigReader`:
+With your modified config chain set up, you can add a typehint to the top of your config file, to make it easier for your IDE to suggest properties and methods that are now exposed in your config files.
 
 	<?php
 	
 	/**
-	 * @var \App\Config\ConfigReader $this
+	 * @var \App\Config\EnvConfigReader $this
 	 */
 	
 	return [
